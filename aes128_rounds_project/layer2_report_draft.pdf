@@ -1,0 +1,653 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 6 /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R 14 0 R] >>
+endobj
+3 0 obj
+<< /Length 1833 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+(LAYER 2 DRAFT: AES-128 ENHANCEMENT REPORT) Tj
+T*
+() Tj
+T*
+(Name A: ____________________) Tj
+T*
+(Name B: ____________________) Tj
+T*
+(Course: Cryptography Project) Tj
+T*
+(Algorithm: AES-128) Tj
+T*
+(Enhancement: Increase round count from 10 to 14) Tj
+T*
+(Date: ____________________) Tj
+T*
+() Tj
+T*
+(1. INTRODUCTION) Tj
+T*
+() Tj
+T*
+(This Layer 2 report evaluates a structural modification to) Tj
+T*
+(AES-128. The standard AES-128 algorithm uses 10 rounds. In this) Tj
+T*
+(project, the chosen enhancement is to increase the round count to) Tj
+T*
+(14 rounds. This matches the project guideline for AES-128, which) Tj
+T*
+(explicitly allows adding or removing rounds and measuring the) Tj
+T*
+(avalanche effect.) Tj
+T*
+() Tj
+T*
+(The purpose of this change is to study whether extra rounds) Tj
+T*
+(improve diffusion and how much performance cost they introduce.) Tj
+T*
+(In addition to the official 14-round enhancement, a 6-round) Tj
+T*
+(version was also implemented as a comparison point. However, the) Tj
+T*
+(main enhanced version used in the project and in the live) Tj
+T*
+(application is the 14-round AES-128 variant.) Tj
+T*
+() Tj
+T*
+(2. STATEMENT OF THE CHANGE) Tj
+T*
+() Tj
+T*
+(The original implementation is standard AES-128:) Tj
+T*
+() Tj
+T*
+(- key size: 128 bits) Tj
+T*
+(- block size: 128 bits) Tj
+T*
+(- number of rounds: 10) Tj
+T*
+() Tj
+T*
+(The enhanced implementation changes only one structural) Tj
+T*
+(parameter:) Tj
+T*
+() Tj
+T*
+(- key size: 128 bits) Tj
+T*
+(- block size: 128 bits) Tj
+T*
+(- number of rounds: 14) Tj
+T*
+() Tj
+T*
+(No change was made to the S-box, state size, key size, ShiftRows,) Tj
+T*
+(MixColumns, or AddRoundKey logic. The purpose was to isolate the) Tj
+T*
+(effect of round count alone.) Tj
+T*
+() Tj
+T*
+(2.1 REASON FOR CHOOSING THIS CHANGE) Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(1) Tj
+ET
+endstream
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 3 0 R >>
+endobj
+5 0 obj
+<< /Length 1795 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+() Tj
+T*
+(Rounds are directly related to how thoroughly plaintext) Tj
+T*
+(differences spread through the ciphertext. My expectation before) Tj
+T*
+(testing was:) Tj
+T*
+() Tj
+T*
+(- a 14-round version should have equal or slightly stronger) Tj
+T*
+(  diffusion than standard 10-round AES) Tj
+T*
+(- a 14-round version should be slower because it performs four) Tj
+T*
+(  extra rounds of computation) Tj
+T*
+() Tj
+T*
+(This made round-count modification a good enhancement to study) Tj
+T*
+(because it creates a clear security-versus-performance trade-off.) Tj
+T*
+() Tj
+T*
+(3. ORIGINAL AND MODIFIED IMPLEMENTATIONS) Tj
+T*
+() Tj
+T*
+(The project includes:) Tj
+T*
+() Tj
+T*
+(- cipher.py: standard AES-128 with 10 rounds) Tj
+T*
+(- enhanced.py: modified AES with support for 6 or 14 rounds) Tj
+T*
+(- aes_core.py: shared AES transformations and key expansion) Tj
+T*
+() Tj
+T*
+(The standard implementation calls the shared block cipher with) Tj
+T*
+(rounds = 10, while the enhanced implementation calls it with) Tj
+T*
+(rounds = 14 by default. The modified version preserves the same) Tj
+T*
+(encrypt/decrypt interface, so the live application can switch to) Tj
+T*
+(the enhanced version without changing the rest of the program.) Tj
+T*
+() Tj
+T*
+(3.1 CODE-LEVEL DIFFERENCE) Tj
+T*
+() Tj
+T*
+(Conceptually, the change is:) Tj
+T*
+() Tj
+T*
+(Original AES-128:) Tj
+T*
+(Initial AddRoundKey) Tj
+T*
+(9 full rounds) Tj
+T*
+(1 final round) Tj
+T*
+() Tj
+T*
+(Enhanced AES-128:) Tj
+T*
+(Initial AddRoundKey) Tj
+T*
+(13 full rounds) Tj
+T*
+(1 final round) Tj
+T*
+() Tj
+T*
+(This means the enhanced version repeats the same secure round) Tj
+T*
+(structure more times, causing plaintext influence to be remixed) Tj
+T*
+(across the state for four additional rounds.) Tj
+T*
+() Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(2) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 1613 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+(4. TEST METHODOLOGY) Tj
+T*
+() Tj
+T*
+(The guidelines require two measurements:) Tj
+T*
+() Tj
+T*
+(1. Avalanche effect) Tj
+T*
+(2. Encryption speed) Tj
+T*
+() Tj
+T*
+(These were implemented in tests.py.) Tj
+T*
+() Tj
+T*
+(4.1 AVALANCHE EFFECT TEST) Tj
+T*
+() Tj
+T*
+(The avalanche test was performed as follows:) Tj
+T*
+() Tj
+T*
+(1. Generate a random 128-bit key.) Tj
+T*
+(2. Generate a random 128-bit plaintext block.) Tj
+T*
+(3. Encrypt the plaintext.) Tj
+T*
+(4. Flip exactly one bit in the plaintext.) Tj
+T*
+(5. Encrypt the modified plaintext using the same key.) Tj
+T*
+(6. Count how many ciphertext bits changed.) Tj
+T*
+(7. Repeat this process 100 times.) Tj
+T*
+(8. Compute the mean and distribution of changed bits.) Tj
+T*
+() Tj
+T*
+(For a strong 128-bit block cipher, the expected result is that) Tj
+T*
+(about half of the ciphertext bits change on average, which is) Tj
+T*
+(around 64 bits.) Tj
+T*
+() Tj
+T*
+(4.2 SPEED BENCHMARK) Tj
+T*
+() Tj
+T*
+(The speed benchmark was performed by encrypting the same 128-bit) Tj
+T*
+(message 10,000 times for each variant:) Tj
+T*
+() Tj
+T*
+(- AES-128 with 10 rounds) Tj
+T*
+(- AES-128 with 6 rounds) Tj
+T*
+(- AES-128 with 14 rounds) Tj
+T*
+() Tj
+T*
+(Timing was measured using Python's time.perf_counter\(\) function.) Tj
+T*
+(The benchmark used the same key and plaintext for all three cases) Tj
+T*
+(so the comparison would reflect the round-count change rather) Tj
+T*
+(than input randomness.) Tj
+T*
+() Tj
+T*
+(5. RESULTS) Tj
+T*
+() Tj
+T*
+(5.1 AVALANCHE EFFECT RESULTS) Tj
+T*
+() Tj
+T*
+(The measured avalanche results were:) Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(3) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 2034 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+() Tj
+T*
+(Variant | Mean changed bits | Minimum | Maximum | Standard) Tj
+T*
+(deviation) Tj
+T*
+(---|---:|---:|---:|---:) Tj
+T*
+(AES-128 \(10 rounds\) | 63.23 | 50 | 78 | 5.38) Tj
+T*
+(AES-128 \(6 rounds\) | 64.25 | 52 | 81 | 5.76) Tj
+T*
+(AES-128 \(14 rounds\) | 63.20 | 49 | 76 | 5.77) Tj
+T*
+() Tj
+T*
+(These results show that all three variants produced strong) Tj
+T*
+(avalanche behavior, because each mean is close to the ideal) Tj
+T*
+(64-bit value. The detailed trial distribution is saved in) Tj
+T*
+(results/avalanche_samples.csv, and the summary is saved in) Tj
+T*
+(results/avalanche_summary.txt.) Tj
+T*
+() Tj
+T*
+(5.2 SPEED BENCHMARK RESULTS) Tj
+T*
+() Tj
+T*
+(The measured benchmark results were:) Tj
+T*
+() Tj
+T*
+(Variant | Time for 10,000 encryptions) Tj
+T*
+(---|---:) Tj
+T*
+(AES-128 \(10 rounds\) | 1.936241 s) Tj
+T*
+(AES-128 \(6 rounds\) | 1.098248 s) Tj
+T*
+(AES-128 \(14 rounds\) | 2.769559 s) Tj
+T*
+() Tj
+T*
+(The benchmark summary is saved in results/benchmark_summary.txt.) Tj
+T*
+() Tj
+T*
+(6. ANALYSIS OF THE RESULTS) Tj
+T*
+() Tj
+T*
+(6.1 DIFFUSION AND AVALANCHE) Tj
+T*
+() Tj
+T*
+(The main question was whether adding four extra rounds would) Tj
+T*
+(improve the avalanche effect. The measured mean for 14-round AES) Tj
+T*
+(was 63.20 changed bits, while the standard 10-round AES mean was) Tj
+T*
+(63.23 changed bits. These values are almost identical.) Tj
+T*
+() Tj
+T*
+(This means that, in this experiment, increasing the round count) Tj
+T*
+(from 10 to 14 did not produce a meaningful improvement in the) Tj
+T*
+(average avalanche effect. Standard AES-128 already reaches) Tj
+T*
+(near-ideal diffusion, so the extra rounds did not significantly) Tj
+T*
+(raise the mean.) Tj
+T*
+() Tj
+T*
+(The 6-round variant also produced a mean close to 64 bits. This) Tj
+T*
+(does not prove that 6-round AES is equally secure. Avalanche) Tj
+T*
+(effect is only one metric. A reduced-round cipher may still be) Tj
+T*
+(more vulnerable to cryptanalysis even if a simple bit-flip test) Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(4) Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 1843 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+(looks strong.) Tj
+T*
+() Tj
+T*
+(6.2 PERFORMANCE COST) Tj
+T*
+() Tj
+T*
+(The performance change was much clearer than the diffusion) Tj
+T*
+(change.) Tj
+T*
+() Tj
+T*
+(Compared with standard 10-round AES:) Tj
+T*
+() Tj
+T*
+(- the 6-round version was faster) Tj
+T*
+(- the 14-round version was slower) Tj
+T*
+() Tj
+T*
+(The 14-round version required about:) Tj
+T*
+() Tj
+T*
+(\\frac{2.769559}{1.936241} \\approx 1.43) Tj
+T*
+() Tj
+T*
+(times the runtime of standard AES-128 in this benchmark. This is) Tj
+T*
+(expected because the modified version performs four additional) Tj
+T*
+(rounds of SubBytes, ShiftRows, MixColumns, and AddRoundKey.) Tj
+T*
+() Tj
+T*
+(7. CONCLUSION) Tj
+T*
+() Tj
+T*
+(The selected enhancement for AES-128 was to increase the round) Tj
+T*
+(count from 10 to 14 rounds. This was a valid structural) Tj
+T*
+(modification under the project guideline and was implemented) Tj
+T*
+(successfully in Python.) Tj
+T*
+() Tj
+T*
+(The experimental results show that:) Tj
+T*
+() Tj
+T*
+(- the 14-round version maintained strong avalanche behavior) Tj
+T*
+(- the average avalanche effect did not improve in a meaningful) Tj
+T*
+(  way compared with standard 10-round AES) Tj
+T*
+(- the 14-round version caused a clear performance cost) Tj
+T*
+() Tj
+T*
+(Therefore, the enhancement did not provide a measurable avalanche) Tj
+T*
+(improvement in this experiment, but it did reduce performance.) Tj
+T*
+(Based on these results, the modification increased computational) Tj
+T*
+(cost more than it improved the tested diffusion metric.) Tj
+T*
+() Tj
+T*
+(This is an important cryptographic lesson: adding rounds can) Tj
+T*
+(increase the security margin in theory, but practical evaluation) Tj
+T*
+(must consider both security metrics and performance trade-offs.) Tj
+T*
+() Tj
+T*
+(8. FILES INCLUDED) Tj
+T*
+() Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(5) Tj
+ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Length 1482 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+(The Layer 2 deliverable is supported by the following project) Tj
+T*
+(files:) Tj
+T*
+() Tj
+T*
+(- cipher.py: original AES-128 implementation) Tj
+T*
+(- enhanced.py: modified AES-128 implementation with 14-round) Tj
+T*
+(  default) Tj
+T*
+(- tests.py: avalanche, benchmark, known-answer, and round-trip) Tj
+T*
+(  tests) Tj
+T*
+(- results/avalanche_summary.txt: saved avalanche summary) Tj
+T*
+(- results/avalanche_samples.csv: raw avalanche distribution data) Tj
+T*
+(- results/benchmark_summary.txt: saved benchmark timings) Tj
+T*
+() Tj
+T*
+(REFERENCES) Tj
+T*
+() Tj
+T*
+([1] National Institute of Standards and Technology, *Advanced) Tj
+T*
+(Encryption Standard \(AES\)*, FIPS PUB 197, Nov. 26, 2001, updated) Tj
+T*
+(May 9, 2023. [Online]. Available:) Tj
+T*
+(https://doi.org/10.6028/NIST.FIPS.197-upd1) Tj
+T*
+() Tj
+T*
+([2] J. Daemen and V. Rijmen, *The Design of Rijndael: AES - The) Tj
+T*
+(Advanced Encryption Standard*. Berlin, Germany: Springer, 2002.) Tj
+T*
+() Tj
+T*
+([3] C. Paar and J. Pelzl, *Understanding Cryptography: A Textbook) Tj
+T*
+(for Students and Practitioners*. Berlin, Germany: Springer, 2010.) Tj
+T*
+() Tj
+T*
+([4] D. Boneh and V. Shoup, *A Graduate Course in Applied) Tj
+T*
+(Cryptography*, version 0.6, 2023. [Online]. Available:) Tj
+T*
+(https://toc.cryptobook.us) Tj
+T*
+() Tj
+T*
+([5] J. Katz and Y. Lindell, *Introduction to Modern) Tj
+T*
+(Cryptography*, 3rd ed. Boca Raton, FL, USA: CRC Press, 2020.) Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(6) Tj
+ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 13 0 R >>
+endobj
+15 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+xref
+0 16
+0000000000 65535 f 
+0000000009 00000 n 
+0000000077 00000 n 
+0000000167 00000 n 
+0000002052 00000 n 
+0000002178 00000 n 
+0000004025 00000 n 
+0000004151 00000 n 
+0000005816 00000 n 
+0000005942 00000 n 
+0000008028 00000 n 
+0000008155 00000 n 
+0000010051 00000 n 
+0000010179 00000 n 
+0000011714 00000 n 
+0000011842 00000 n 
+trailer
+<< /Size 16 /Root 15 0 R >>
+startxref
+11892
+%%EOF

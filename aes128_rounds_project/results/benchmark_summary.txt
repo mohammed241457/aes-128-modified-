@@ -1,0 +1,5 @@
+Encryption benchmark summary
+============================
+AES-128 (10): 1.936241 seconds for 10000 encryptions
+AES-128 (6): 1.098248 seconds for 10000 encryptions
+AES-128 (14): 2.769559 seconds for 10000 encryptions

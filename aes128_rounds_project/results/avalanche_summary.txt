@@ -1,0 +1,5 @@
+Avalanche effect summary
+========================
+AES-128 (10): mean=63.23, min=50, max=78, stdev=5.38
+AES-128 (6): mean=64.25, min=52, max=81, stdev=5.76
+AES-128 (14): mean=63.20, min=49, max=76, stdev=5.77

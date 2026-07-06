@@ -1,0 +1,1143 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 11 /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R 20 0 R 22 0 R 24 0 R] >>
+endobj
+3 0 obj
+<< /Length 2350 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+(LAYER 1 DRAFT: MATHEMATICAL ANALYSIS OF AES-128) Tj
+T*
+() Tj
+T*
+(Name A: ____________________) Tj
+T*
+(Name B: ____________________) Tj
+T*
+(Course: Cryptography Project) Tj
+T*
+(Algorithm: AES-128) Tj
+T*
+(Paired Algorithm for Comparison: DES / 3DES) Tj
+T*
+(Date: ____________________) Tj
+T*
+() Tj
+T*
+(1. INTRODUCTION) Tj
+T*
+() Tj
+T*
+(The Advanced Encryption Standard \(AES\) is a symmetric-key block) Tj
+T*
+(cipher standardized by the U.S. National Institute of Standards) Tj
+T*
+(and Technology \(NIST\) in FIPS 197. AES was selected from the) Tj
+T*
+(Rijndael cipher family designed by Joan Daemen and Vincent Rijmen) Tj
+T*
+(and became effective as a federal standard on May 26, 2002 [1].) Tj
+T*
+(In AES-128, the plaintext block size is 128 bits and the key size) Tj
+T*
+(is 128 bits. The algorithm transforms the plaintext through ten) Tj
+T*
+(rounds of substitution, permutation, linear mixing, and key) Tj
+T*
+(addition.) Tj
+T*
+() Tj
+T*
+(AES was created to replace the Data Encryption Standard \(DES\),) Tj
+T*
+(which had become too weak because its 56-bit key could be) Tj
+T*
+(brute-forced with modern hardware. AES solved this problem by) Tj
+T*
+(providing larger key sizes, a 128-bit block size, and a design) Tj
+T*
+(that is efficient in both software and hardware [1], [2]. Today) Tj
+T*
+(AES is one of the most widely deployed block ciphers in the world) Tj
+T*
+(and is used in protocols and systems for file protection, network) Tj
+T*
+(security, and secure storage.) Tj
+T*
+() Tj
+T*
+(This report explains the mathematical structure of AES-128, its) Tj
+T*
+(key schedule, its encryption and decryption procedures, and its) Tj
+T*
+(security basis. A comparison with DES and 3DES is also included) Tj
+T*
+(because they are the paired algorithms for this project.) Tj
+T*
+() Tj
+T*
+(2. HISTORY AND MOTIVATION) Tj
+T*
+() Tj
+T*
+(DES was standardized in 1977 and was widely used for decades, but) Tj
+T*
+(its 56-bit key became too short for long-term security. Public) Tj
+T*
+(brute-force demonstrations in the late 1990s showed that DES keys) Tj
+T*
+(could be recovered in practical time. Because of this, NIST) Tj
+T*
+(initiated the AES competition to select a new symmetric) Tj
+T*
+(encryption standard [2], [3].) Tj
+T*
+() Tj
+T*
+(Rijndael was proposed by Joan Daemen and Vincent Rijmen in 1998) Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(1) Tj
+ET
+endstream
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 3 0 R >>
+endobj
+5 0 obj
+<< /Length 1972 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+(and was selected by NIST in 2000 after an open evaluation) Tj
+T*
+(process. AES was published as FIPS 197 on November 26, 2001, and) Tj
+T*
+(became effective on May 26, 2002 [1]. AES was designed to) Tj
+T*
+(provide:) Tj
+T*
+() Tj
+T*
+(- strong resistance against known cryptanalytic attacks) Tj
+T*
+(- support for larger key sizes) Tj
+T*
+(- efficient implementation in both hardware and software) Tj
+T*
+(- a clean mathematical structure that could be publicly analyzed) Tj
+T*
+() Tj
+T*
+(Unlike DES, which is a Feistel cipher with a 64-bit block and a) Tj
+T*
+(short key, AES is a substitution-permutation network with a) Tj
+T*
+(128-bit block and key sizes of 128, 192, or 256 bits [1]. This) Tj
+T*
+(larger design space makes exhaustive search far less practical) Tj
+T*
+(and improves security margins for modern applications.) Tj
+T*
+() Tj
+T*
+(3. MATHEMATICAL FOUNDATIONS) Tj
+T*
+() Tj
+T*
+(AES-128 is a substitution-permutation network. It operates on a) Tj
+T*
+(128-bit block arranged as a 4 x 4 byte matrix called the) Tj
+T*
+(**state**:) Tj
+T*
+() Tj
+T*
+(State =) Tj
+T*
+() Tj
+T*
+(s_{0,0} & s_{0,1} & s_{0,2} & s_{0,3} \\\\) Tj
+T*
+(s_{1,0} & s_{1,1} & s_{1,2} & s_{1,3} \\\\) Tj
+T*
+(s_{2,0} & s_{2,1} & s_{2,2} & s_{2,3} \\\\) Tj
+T*
+(s_{3,0} & s_{3,1} & s_{3,2} & s_{3,3}) Tj
+T*
+() Tj
+T*
+(AES uses four main round transformations:) Tj
+T*
+() Tj
+T*
+(3.1 SUBBYTES) Tj
+T*
+() Tj
+T*
+(SubBytes replaces every byte in the state using a nonlinear) Tj
+T*
+(substitution table called the S-box. The AES S-box is not) Tj
+T*
+(arbitrary. It is constructed in two stages [1]:) Tj
+T*
+() Tj
+T*
+(1. Take the multiplicative inverse of the byte in the finite) Tj
+T*
+(field  GF\(2^8\) , with 0 mapped to 0.) Tj
+T*
+(2. Apply an affine transformation over  GF\(2\) .) Tj
+T*
+() Tj
+T*
+(This gives AES its main source of nonlinearity and helps protect) Tj
+T*
+(against linear and differential cryptanalysis.) Tj
+T*
+() Tj
+T*
+(3.2 SHIFTROWS) Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(2) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 1459 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+() Tj
+T*
+(ShiftRows cyclically shifts each row of the state to the left:) Tj
+T*
+() Tj
+T*
+(- row 0: no shift) Tj
+T*
+(- row 1: shift left by 1 byte) Tj
+T*
+(- row 2: shift left by 2 bytes) Tj
+T*
+(- row 3: shift left by 3 bytes) Tj
+T*
+() Tj
+T*
+(This spreads the influence of each byte across columns in later) Tj
+T*
+(rounds.) Tj
+T*
+() Tj
+T*
+(3.3 MIXCOLUMNS) Tj
+T*
+() Tj
+T*
+(MixColumns treats each column as a polynomial over  GF\(2^8\)  and) Tj
+T*
+(multiplies it by a fixed matrix:) Tj
+T*
+() Tj
+T*
+(02 & 03 & 01 & 01 \\\\) Tj
+T*
+(01 & 02 & 03 & 01 \\\\) Tj
+T*
+(01 & 01 & 02 & 03 \\\\) Tj
+T*
+(03 & 01 & 01 & 02) Tj
+T*
+() Tj
+T*
+(If a column is  [a_0, a_1, a_2, a_3]^T , then the first output) Tj
+T*
+(byte is:) Tj
+T*
+() Tj
+T*
+(b_0 = \(02 * a_0\) XOR \(03 * a_1\) XOR a_2 XOR a_3) Tj
+T*
+() Tj
+T*
+(All multiplication is done in  GF\(2^8\)  modulo the irreducible) Tj
+T*
+(polynomial:) Tj
+T*
+() Tj
+T*
+(m\(x\) = x^8 + x^4 + x^3 + x + 1) Tj
+T*
+() Tj
+T*
+(This step is responsible for diffusion: a change in one byte) Tj
+T*
+(quickly spreads to many bytes.) Tj
+T*
+() Tj
+T*
+(3.4 ADDROUNDKEY) Tj
+T*
+() Tj
+T*
+(AddRoundKey XORs the state with a 128-bit round key derived from) Tj
+T*
+(the original cipher key:) Tj
+T*
+() Tj
+T*
+(State' = State XOR \\text{RoundKey}) Tj
+T*
+() Tj
+T*
+(This is the only step that directly injects the secret key into) Tj
+T*
+(the cipher.) Tj
+T*
+() Tj
+T*
+(3.5 FINITE-FIELD ARITHMETIC) Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(3) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 1403 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+() Tj
+T*
+(AES uses byte operations in  GF\(2^8\) . Addition is bitwise XOR.) Tj
+T*
+(Multiplication is polynomial multiplication reduced modulo  x^8 +) Tj
+T*
+(x^4 + x^3 + x + 1  [1]. For example:) Tj
+T*
+() Tj
+T*
+(57 * 02 = AE) Tj
+T*
+() Tj
+T*
+(because multiplying by  x  corresponds to a left shift, followed) Tj
+T*
+(by reduction if the high bit overflows.) Tj
+T*
+() Tj
+T*
+(This field structure is what makes both the S-box and MixColumns) Tj
+T*
+(mathematically well-defined.) Tj
+T*
+() Tj
+T*
+(4. KEY SCHEDULE) Tj
+T*
+() Tj
+T*
+(AES-128 uses a 128-bit key, so:) Tj
+T*
+() Tj
+T*
+(-  N_k = 4  words) Tj
+T*
+(-  N_b = 4  columns in the state) Tj
+T*
+(-  N_r = 10  rounds) Tj
+T*
+() Tj
+T*
+(The main key is split into four 32-bit words:) Tj
+T*
+() Tj
+T*
+(w_0, w_1, w_2, w_3) Tj
+T*
+() Tj
+T*
+(The key schedule expands these into  4\(N_r + 1\) = 44  words:) Tj
+T*
+() Tj
+T*
+(w_0, w_1, \\dots, w_{43}) Tj
+T*
+() Tj
+T*
+(Every four words form one round key. For AES-128, when  i \\mod 4) Tj
+T*
+(= 0 ,) Tj
+T*
+() Tj
+T*
+(w_i = w_{i-4} XOR \\text{SubWord}\(\\text{RotWord}\(w_{i-1}\)\) XOR) Tj
+T*
+(\\text{Rcon}[i/4]) Tj
+T*
+() Tj
+T*
+(Otherwise,) Tj
+T*
+() Tj
+T*
+(w_i = w_{i-4} XOR w_{i-1}) Tj
+T*
+() Tj
+T*
+(4.1 EXAMPLE KEY EXPANSION) Tj
+T*
+() Tj
+T*
+(Using the standard AES-128 key:) Tj
+T*
+() Tj
+T*
+(Key = 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f) Tj
+T*
+() Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(4) Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 1320 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+(the first four words are:) Tj
+T*
+() Tj
+T*
+(w0 = 00010203) Tj
+T*
+(w1 = 04050607) Tj
+T*
+(w2 = 08090a0b) Tj
+T*
+(w3 = 0c0d0e0f) Tj
+T*
+() Tj
+T*
+(To compute  w_4 :) Tj
+T*
+() Tj
+T*
+(1. RotWord\(w3\) = 0d0e0f0c) Tj
+T*
+(2. SubWord\(...\) = d7ab76fe) Tj
+T*
+(3. XOR with Rcon[1] = 01000000 gives d6ab76fe) Tj
+T*
+(4. XOR with w0 = 00010203) Tj
+T*
+() Tj
+T*
+(So:) Tj
+T*
+() Tj
+T*
+(w4 = d6aa74fd) Tj
+T*
+() Tj
+T*
+(This matches the first word of round key 1 in the NIST example) Tj
+T*
+([1].) Tj
+T*
+() Tj
+T*
+(5. ENCRYPTION PROCESS) Tj
+T*
+() Tj
+T*
+(AES-128 encryption begins with an initial AddRoundKey, then) Tj
+T*
+(performs:) Tj
+T*
+() Tj
+T*
+(- 9 main rounds of SubBytes, ShiftRows, MixColumns, AddRoundKey) Tj
+T*
+(- 1 final round of SubBytes, ShiftRows, AddRoundKey) Tj
+T*
+() Tj
+T*
+(The final round omits MixColumns.) Tj
+T*
+() Tj
+T*
+(5.1 STANDARD TEST VECTOR) Tj
+T*
+() Tj
+T*
+(The following published test vector from FIPS 197 is used in this) Tj
+T*
+(project [1]:) Tj
+T*
+() Tj
+T*
+(Plaintext  = 00112233445566778899aabbccddeeff) Tj
+T*
+(Key        = 000102030405060708090a0b0c0d0e0f) Tj
+T*
+(Ciphertext = 69c4e0d86a7b0430d8cdb78070b4c55a) Tj
+T*
+() Tj
+T*
+(5.2 INITIAL ROUND) Tj
+T*
+() Tj
+T*
+(Initial state:) Tj
+T*
+() Tj
+T*
+(00 11 22 33 44 55 66 77 88 99 aa bb cc dd ee ff) Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(5) Tj
+ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Length 1142 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+() Tj
+T*
+(Round key 0:) Tj
+T*
+() Tj
+T*
+(00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f) Tj
+T*
+() Tj
+T*
+(After initial AddRoundKey:) Tj
+T*
+() Tj
+T*
+(00 10 20 30 40 50 60 70 80 90 a0 b0 c0 d0 e0 f0) Tj
+T*
+() Tj
+T*
+(5.3 ROUND 1 WORKED EXAMPLE) Tj
+T*
+() Tj
+T*
+(After SubBytes:) Tj
+T*
+() Tj
+T*
+(63 ca b7 04 09 53 d0 51 cd 60 e0 e7 ba 70 e1 8c) Tj
+T*
+() Tj
+T*
+(After ShiftRows:) Tj
+T*
+() Tj
+T*
+(63 53 e0 8c 09 60 e1 04 cd 70 b7 51 ba ca d0 e7) Tj
+T*
+() Tj
+T*
+(After MixColumns:) Tj
+T*
+() Tj
+T*
+(5f 72 64 15 57 f5 bc 92 f7 be 3b 29 1d b9 f9 1a) Tj
+T*
+() Tj
+T*
+(Round key 1:) Tj
+T*
+() Tj
+T*
+(d6 aa 74 fd d2 af 72 fa da a6 78 f1 d6 ab 76 fe) Tj
+T*
+() Tj
+T*
+(After round 1 AddRoundKey:) Tj
+T*
+() Tj
+T*
+(89 d8 10 e8 85 5a ce 68 2d 18 43 d8 cb 12 8f e4) Tj
+T*
+() Tj
+T*
+(5.4 ONE MIXCOLUMNS ARITHMETIC EXAMPLE) Tj
+T*
+() Tj
+T*
+(Take the first round-1 shifted column:) Tj
+T*
+() Tj
+T*
+(63 \\\\) Tj
+T*
+(53 \\\\) Tj
+T*
+(e0 \\\\) Tj
+T*
+(8c) Tj
+T*
+() Tj
+T*
+(The first output byte is:) Tj
+T*
+() Tj
+T*
+(\(02 * 63\) XOR \(03 * 53\) XOR e0 XOR 8c) Tj
+T*
+() Tj
+T*
+(Using finite-field arithmetic:) Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(6) Tj
+ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 13 0 R >>
+endobj
+15 0 obj
+<< /Length 1771 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+() Tj
+T*
+(-  02 * 63 = c6) Tj
+T*
+(-  03 * 53 = \(02 * 53\) XOR 53 = a6 XOR 53 = f5) Tj
+T*
+() Tj
+T*
+(So:) Tj
+T*
+() Tj
+T*
+(c6 XOR f5 XOR e0 XOR 8c = 5f) Tj
+T*
+() Tj
+T*
+(This is the first byte of the mixed column, matching the computed) Tj
+T*
+(round state.) Tj
+T*
+() Tj
+T*
+(5.5 FULL ROUND-BY-ROUND STATE TRACE) Tj
+T*
+() Tj
+T*
+(The complete state values for the FIPS 197 test vector are:) Tj
+T*
+() Tj
+T*
+(After AddRoundKey\(0\): 00102030405060708090a0b0c0d0e0f0) Tj
+T*
+(Round 1 end:          89d810e8855ace682d1843d8cb128fe4) Tj
+T*
+(Round 2 end:          4915598f55e5d7a0daca94fa1f0a63f7) Tj
+T*
+(Round 3 end:          fa636a2825b339c940668a3157244d17) Tj
+T*
+(Round 4 end:          247240236966b3fa6ed2753288425b6c) Tj
+T*
+(Round 5 end:          c81677bc9b7ac93b25027992b0261996) Tj
+T*
+(Round 6 end:          c62fe109f75eedc3cc79395d84f9cf5d) Tj
+T*
+(Round 7 end:          d1876c0f79c4300ab45594add66ff41f) Tj
+T*
+(Round 8 end:          fde3bad205e5d0d73547964ef1fe37f1) Tj
+T*
+(Round 9 end:          bd6e7c3df2b5779e0b61216e8b10b689) Tj
+T*
+(Ciphertext:           69c4e0d86a7b0430d8cdb78070b4c55a) Tj
+T*
+() Tj
+T*
+(These values are useful in implementation testing because every) Tj
+T*
+(round can be checked against the standard.) Tj
+T*
+() Tj
+T*
+(6. DECRYPTION PROCESS) Tj
+T*
+() Tj
+T*
+(AES decryption reverses encryption using inverse transformations:) Tj
+T*
+() Tj
+T*
+(- InvShiftRows) Tj
+T*
+(- InvSubBytes) Tj
+T*
+(- AddRoundKey) Tj
+T*
+(- InvMixColumns) Tj
+T*
+() Tj
+T*
+(The order is reversed round by round. The final encryption round) Tj
+T*
+(omitted MixColumns, so the first decryption round also omits) Tj
+T*
+(InvMixColumns until after the first key addition.) Tj
+T*
+() Tj
+T*
+(6.1 INVERSE OPERATIONS) Tj
+T*
+() Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(7) Tj
+ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 15 0 R >>
+endobj
+17 0 obj
+<< /Length 1714 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+(InvShiftRows rotates rows right instead of left.) Tj
+T*
+() Tj
+T*
+(InvSubBytes uses the inverse S-box, which reverses the affine) Tj
+T*
+(transformation and multiplicative inversion.) Tj
+T*
+() Tj
+T*
+(InvMixColumns multiplies each column by the inverse matrix:) Tj
+T*
+() Tj
+T*
+(0e & 0b & 0d & 09 \\\\) Tj
+T*
+(09 & 0e & 0b & 0d \\\\) Tj
+T*
+(0d & 09 & 0e & 0b \\\\) Tj
+T*
+(0b & 0d & 09 & 0e) Tj
+T*
+() Tj
+T*
+(AddRoundKey is its own inverse because:) Tj
+T*
+() Tj
+T*
+(\(x XOR k\) XOR k = x) Tj
+T*
+() Tj
+T*
+(This means the same XOR operation used in encryption is used) Tj
+T*
+(again during decryption.) Tj
+T*
+() Tj
+T*
+(7. SECURITY ANALYSIS) Tj
+T*
+() Tj
+T*
+(AES-128 is based on confusion and diffusion rather than on a) Tj
+T*
+(single number-theoretic hardness problem. Its security comes from) Tj
+T*
+(the interaction of:) Tj
+T*
+() Tj
+T*
+(- a nonlinear S-box) Tj
+T*
+(- byte permutation across rows) Tj
+T*
+(- column mixing over  GF\(2^8\)) Tj
+T*
+(- repeated key addition across rounds) Tj
+T*
+() Tj
+T*
+(The AES design was specifically intended to resist classical) Tj
+T*
+(block-cipher attacks such as:) Tj
+T*
+() Tj
+T*
+(- differential cryptanalysis) Tj
+T*
+(- linear cryptanalysis) Tj
+T*
+(- interpolation attacks) Tj
+T*
+(- related forms of structural cryptanalysis) Tj
+T*
+() Tj
+T*
+(For full-round AES-128, no practical attack is known that breaks) Tj
+T*
+(the cipher in real-world use faster than exhaustive key search.) Tj
+T*
+(Reduced-round versions can sometimes be attacked more) Tj
+T*
+(efficiently, which is one reason the round count matters [1],) Tj
+T*
+([4]. In practice, AES-128 is still considered secure when) Tj
+T*
+(correctly implemented.) Tj
+T*
+() Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(8) Tj
+ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 17 0 R >>
+endobj
+19 0 obj
+<< /Length 2141 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+(The main real-world weaknesses involving AES usually come from) Tj
+T*
+(outside the core mathematics:) Tj
+T*
+() Tj
+T*
+(- weak passwords used to derive keys) Tj
+T*
+(- poor modes of operation) Tj
+T*
+(- IV reuse) Tj
+T*
+(- side-channel attacks such as timing, cache, power, or fault) Tj
+T*
+(  analysis) Tj
+T*
+(- implementation bugs) Tj
+T*
+() Tj
+T*
+(So the algorithm itself remains strong, but system design still) Tj
+T*
+(matters.) Tj
+T*
+() Tj
+T*
+(8. COMPARISON WITH DES AND 3DES) Tj
+T*
+() Tj
+T*
+(The paired algorithm for this project is DES / 3DES. The table) Tj
+T*
+(below compares them with AES-128.) Tj
+T*
+() Tj
+T*
+(Property | AES-128 | DES | 3DES / TDEA) Tj
+T*
+(---|---|---|---) Tj
+T*
+(Key size | 128 bits | 56 effective bits | 112 or 168 nominal bits) Tj
+T*
+(Block size | 128 bits | 64 bits | 64 bits) Tj
+T*
+(Number of rounds | 10 | 16 | 48 DES rounds internally) Tj
+T*
+(Structure | Substitution-permutation network | Feistel network |) Tj
+T*
+(Repeated Feistel network) Tj
+T*
+(Standardized | 2001, effective 2002 | 1977 | 1999 in FIPS 46-3;) Tj
+T*
+(later in SP 800-67) Tj
+T*
+(Primary math | S-boxes, permutations, matrix mixing in  GF\(2^8\) |) Tj
+T*
+(Expansion, S-boxes, permutations, XOR | DES applied three times) Tj
+T*
+(Current status | Strong and widely used | Insecure due to) Tj
+T*
+(brute-force feasibility | Legacy only; NIST withdrew SP 800-67) Tj
+T*
+(Rev. 2 on January 1, 2024 [3]) Tj
+T*
+() Tj
+T*
+(DES is no longer secure because a 56-bit key is too small. 3DES) Tj
+T*
+(improved security by applying DES three times, but it still) Tj
+T*
+(inherits the 64-bit block size, which creates practical) Tj
+T*
+(limitations for large-volume encryption. NIST withdrew the TDEA) Tj
+T*
+(recommendation on January 1, 2024, which makes AES the clear) Tj
+T*
+(modern standard for symmetric encryption in this comparison [3].) Tj
+T*
+() Tj
+T*
+(9. CONCLUSION) Tj
+T*
+() Tj
+T*
+(AES-128 is a mathematically structured block cipher that combines) Tj
+T*
+(substitution, permutation, finite-field linear mixing, and) Tj
+T*
+(repeated key addition to achieve both confusion and diffusion.) Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(9) Tj
+ET
+endstream
+endobj
+20 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 19 0 R >>
+endobj
+21 0 obj
+<< /Length 2317 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+(Its 128-bit block size and 128-bit key provide much stronger) Tj
+T*
+(protection than DES, and its design has remained secure under) Tj
+T*
+(extensive public analysis.) Tj
+T*
+() Tj
+T*
+(The key schedule expands the main key into eleven round keys, and) Tj
+T*
+(the encryption process transforms the state through ten carefully) Tj
+T*
+(designed rounds. The decryption process exactly reverses those) Tj
+T*
+(steps using inverse transformations. Compared with DES and 3DES,) Tj
+T*
+(AES-128 offers stronger security, a more modern structure, and a) Tj
+T*
+(better long-term security status.) Tj
+T*
+() Tj
+T*
+(This mathematical foundation also explains why changing the) Tj
+T*
+(number of rounds is a meaningful Layer 2 enhancement: the round) Tj
+T*
+(count directly affects how fully the cipher spreads and mixes) Tj
+T*
+(changes in the plaintext. For that reason, the next stage of the) Tj
+T*
+(project studies what happens when AES-128 is modified from 10) Tj
+T*
+(rounds to 14 rounds.) Tj
+T*
+() Tj
+T*
+(REFERENCES) Tj
+T*
+() Tj
+T*
+([1] National Institute of Standards and Technology, *Advanced) Tj
+T*
+(Encryption Standard \(AES\)*, FIPS PUB 197, Nov. 26, 2001, updated) Tj
+T*
+(May 9, 2023. [Online]. Available:) Tj
+T*
+(https://doi.org/10.6028/NIST.FIPS.197-upd1) Tj
+T*
+() Tj
+T*
+([2] J. Daemen and V. Rijmen, *The Design of Rijndael: AES - The) Tj
+T*
+(Advanced Encryption Standard*. Berlin, Germany: Springer, 2002.) Tj
+T*
+() Tj
+T*
+([3] National Institute of Standards and Technology,) Tj
+T*
+(*Recommendation for the Triple Data Encryption Algorithm \(TDEA\)) Tj
+T*
+(Block Cipher*, SP 800-67 Rev. 2, Nov. 2017, withdrawn Jan. 1,) Tj
+T*
+(2024. [Online]. Available:) Tj
+T*
+(https://doi.org/10.6028/NIST.SP.800-67r2) Tj
+T*
+() Tj
+T*
+([4] C. Paar and J. Pelzl, *Understanding Cryptography: A Textbook) Tj
+T*
+(for Students and Practitioners*. Berlin, Germany: Springer, 2010.) Tj
+T*
+() Tj
+T*
+([5] D. Boneh and V. Shoup, *A Graduate Course in Applied) Tj
+T*
+(Cryptography*, version 0.6, 2023. [Online]. Available:) Tj
+T*
+(https://toc.cryptobook.us) Tj
+T*
+() Tj
+T*
+([6] J. Katz and Y. Lindell, *Introduction to Modern) Tj
+T*
+(Cryptography*, 3rd ed. Boca Raton, FL, USA: CRC Press, 2020.) Tj
+T*
+() Tj
+T*
+([7] B. Schneier, *Applied Cryptography: Protocols, Algorithms,) Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(10) Tj
+ET
+endstream
+endobj
+22 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 21 0 R >>
+endobj
+23 0 obj
+<< /Length 136 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+14 TL
+(and Source Code in C*, 2nd ed. New York, NY, USA: Wiley, 1996.) Tj
+T*
+ET
+BT
+/F1 12 Tf
+306 40 Td
+(11) Tj
+ET
+endstream
+endobj
+24 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 23 0 R >>
+endobj
+25 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+xref
+0 26
+0000000000 65535 f 
+0000000009 00000 n 
+0000000077 00000 n 
+0000000203 00000 n 
+0000002605 00000 n 
+0000002731 00000 n 
+0000004755 00000 n 
+0000004881 00000 n 
+0000006392 00000 n 
+0000006518 00000 n 
+0000007973 00000 n 
+0000008100 00000 n 
+0000009473 00000 n 
+0000009601 00000 n 
+0000010796 00000 n 
+0000010924 00000 n 
+0000012748 00000 n 
+0000012876 00000 n 
+0000014643 00000 n 
+0000014771 00000 n 
+0000016965 00000 n 
+0000017093 00000 n 
+0000019463 00000 n 
+0000019591 00000 n 
+0000019779 00000 n 
+0000019907 00000 n 
+trailer
+<< /Size 26 /Root 25 0 R >>
+startxref
+19957
+%%EOF
